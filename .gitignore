@@ -4,8 +4,9 @@ __pycache__/
 *.pyc
 
 # Datasets
-data/*
-!data/.gitkeep
+# data/*
+# !data/.gitkeep
+# !data/dataset.yaml
 
 # Trained model weights
 *.pt
