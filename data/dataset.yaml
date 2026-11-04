@@ -6,7 +6,7 @@ test: images/test
 
 names:
   0: person
-  1: car
+  1: cat
   2: dog
   3: lightsaber
   4: dalek
