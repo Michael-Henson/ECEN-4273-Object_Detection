@@ -9,12 +9,12 @@ __pycache__/
 # !data/dataset.yaml
 
 # Trained model weights
-*.pt
-*.pth
+# *.pt
+# *.pth
 
 # YOLO training results
-runs/
-results/
+# runs/
+# results/
 
 # VS Code settings
 .vscode/
