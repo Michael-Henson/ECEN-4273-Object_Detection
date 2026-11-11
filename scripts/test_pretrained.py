@@ -18,7 +18,7 @@ for model_name in MODELS:
     print(f"Testing {model_name}")
     print(f"{'=' * 50}")
 
-    model = YOLO(model_name)
+    model = YOLO(str(ROOT / model_name))
 
     # Automatically get the correct class IDs
     class_ids = [

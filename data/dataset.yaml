@@ -1,5 +1,4 @@
-path: ../data
-
+# Paths are relative to this file, resolved by the project scripts.
 train: images/train
 val: images/val
 test: images/test

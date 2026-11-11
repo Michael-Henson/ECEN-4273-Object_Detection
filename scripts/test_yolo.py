@@ -5,7 +5,7 @@ from ultralytics import YOLO
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Load pretrained model
-model = YOLO("yolo11n.pt")
+model = YOLO(str(PROJECT_ROOT / "yolo11n.pt"))
 
 # Run detection
 results = model.predict(

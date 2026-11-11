@@ -1,10 +1,12 @@
 import argparse
 from ultralytics import YOLO
+from project_paths import ROOT, dataset_config, project_path
 
 def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--model", required=True)
+    parser.add_argument("--split", choices=["train", "val", "test"], default="test")
     parser.add_argument(
         "--data",
         default="data/dataset.yaml"
@@ -16,15 +18,16 @@ def main():
 
     args = parser.parse_args()
 
-    model = YOLO(args.model)
+    model = YOLO(str(project_path(args.model)))
 
-    metrics = model.val(
-        data=args.data,
-        split="test",
-        device=args.device,
-        project="results",
-        name="evaluation"
-    )
+    with dataset_config(args.data) as data:
+        metrics = model.val(
+            data=data,
+            split=args.split,
+            device=args.device,
+            project=str(ROOT / "results"),
+            name="evaluation"
+        )
 
     print("\nEvaluation Results")
     print("------------------")

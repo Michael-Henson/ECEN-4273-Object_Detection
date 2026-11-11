@@ -1,6 +1,7 @@
 import argparse
 from ultralytics import YOLO
 from pathlib import Path
+from project_paths import dataset_config, project_path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -45,17 +46,18 @@ def main():
 
     args = parser.parse_args()
 
-    model = YOLO(args.model)
+    model = YOLO(str(project_path(args.model)))
 
-    model.train(
-        data=args.data,
-        epochs=args.epochs,
-        imgsz=args.imgsz,
-        batch=args.batch,
-        device=args.device,
-        project=str(PROJECT_ROOT / "results"),
-        name=args.model.replace(".pt", "")
-    )
+    with dataset_config(args.data) as data:
+        model.train(
+            data=data,
+            epochs=args.epochs,
+            imgsz=args.imgsz,
+            batch=args.batch,
+            device=args.device,
+            project=str(PROJECT_ROOT / "results"),
+            name=Path(args.model).stem
+        )
 
 if __name__ == "__main__":
     main()

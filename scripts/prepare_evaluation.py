@@ -16,7 +16,7 @@ DEST = ROOT / "data" / "evaluation"
 # Include EVERY class present in its label files.
 SOURCE_MAPPINGS = {
     "cats": {1: 15},
-    "dogs": {2: 16},
+    "dogs": {0: 16},
     "people": {0: 0},
     "mixed": {0: 0, 1: 15, 2: 16},
 }
@@ -110,10 +110,10 @@ def main():
             total += 1
 
     # Pretrained YOLO11 uses all 80 COCO classes
-    model = YOLO("yolo11n.pt")
+    model = YOLO(str(ROOT / "yolo11n.pt"))
 
     config = {
-        "path": str(DEST.resolve()),
+        "train": "images/val",  # Required by Ultralytics; this dataset is for evaluation only.
         "val": "images/val",
         "names": dict(model.names),
     }
