@@ -3,9 +3,11 @@
 YOLO11 object detection project comparing pretrained nano (`yolo11n.pt`) and
 small (`yolo11s.pt`) models, with scripts for future custom training.
 
-The custom training/validation/test folders are intentionally empty for now.
+The custom training/validation/test folders contain remapped copies of Michael's
+incoming dataset. Annotation format cleanup and duplicate removal are still needed
+before training; original incoming files are preserved.
 Existing two-epoch `coco8.yaml` training results are setup checks, not results
-for the custom five-class dataset.
+for the custom six-class dataset.
 
 ## Setup on a new computer
 
@@ -45,8 +47,8 @@ requires a compatible PyTorch installation; CPU commands work without a GPU.
 ```text
 data/
   dataset.yaml             Custom dataset class names and split paths
-  images/{train,val,test}/ Future custom images
-  lables/{train,val,test}/ Legacy empty placeholders (see custom data section)
+  images/{train,val,test}/ Prepared custom images
+  labels/{train,val,test}/ Remapped custom annotations
   incoming/                Team contributions awaiting preparation
   pretrained_test/         Source images and annotations grouped by category
   evaluation/              Generated COCO-mapped evaluation images and labels
@@ -101,8 +103,8 @@ Current mappings are cats `1 -> 15`, dogs `0 -> 16`, people `0 -> 0`, and mixed
 
 ```bash
 python scripts/prepare_evaluation.py
-python scripts/evaluate.py --model yolo11n.pt --data data/evaluation/dataset.yaml --split val
-python scripts/evaluate.py --model yolo11s.pt --data data/evaluation/dataset.yaml --split val
+python scripts/evaluate.py --model yolo11n.pt --data data/evaluation/dataset.yaml --split val --device 0
+python scripts/evaluate.py --model yolo11s.pt --data data/evaluation/dataset.yaml --split val --device 0
 ```
 
 Preparation clears and rebuilds files in `data/evaluation/images/val/` and
@@ -117,15 +119,26 @@ models use COCO classes, so they cannot evaluate custom lightsaber/dalek classes
 
 ## Custom training (once data is ready)
 
-Keep the custom folders empty until labeled data is available. 
+To prepare Michael's incoming dataset in the configured project layout:
+
+```bash
+python scripts/prepare_custom.py
+```
+
+This copies images and remaps labels, preserving original incoming files and
+split membership (`valid` becomes `val`). Source IDs `0,1,2,3,4,5` map to project
+IDs `3,4,5,1,2,0`. It preserves both box and polygon coordinates; mixed annotation
+formats and duplicate images across splits still need cleanup before training.
+Reruns accept identical outputs and refuse to overwrite conflicting files.
 
 Use the class IDs in `data/dataset.yaml`: `0 person`, `1 cat`, `2 dog`,
-`3 lightsaber`, `4 dalek`. These differ from COCO IDs. Keep train, validation,
+`3 dalek`, `4 jedai_lightsaber`, `5 sith_lightsaber` (using the current YAML's
+spelling). These differ from COCO IDs. Keep train, validation,
 and test sets separate, including duplicate images and related video frames.
 
 ```bash
-python scripts/train.py --model yolo11n.pt --epochs 50 --batch 8
-python scripts/train.py --model yolo11s.pt --epochs 50 --batch 8
+python scripts/train.py --model yolo11n.pt --epochs 50 --batch 8 --device 0
+python scripts/train.py --model yolo11s.pt --epochs 50 --batch 8 --device 0
 python scripts/evaluate.py --model results/yolo11n/weights/best.pt --split test
 ```
 

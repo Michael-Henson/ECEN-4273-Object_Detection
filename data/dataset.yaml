@@ -7,5 +7,6 @@ names:
   0: person
   1: cat
   2: dog
-  3: lightsaber
-  4: dalek
+  3: dalek
+  4: jedai_lightsaber
+  5: sith_lightsaber

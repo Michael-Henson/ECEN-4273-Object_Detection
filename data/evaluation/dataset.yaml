@@ -1,5 +1,4 @@
-# Paths are relative to this file, resolved by the project scripts.
-train: images/val  # Schema compatibility only; do not train on this evaluation set.
+train: images/val
 val: images/val
 names:
   0: person

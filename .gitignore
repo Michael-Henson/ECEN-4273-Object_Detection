@@ -3,19 +3,6 @@
 __pycache__/
 *.pyc
 
-# Datasets
-# data/*
-# !data/.gitkeep
-# !data/dataset.yaml
-
-# Trained model weights
-# *.pt
-# *.pth
-
-# YOLO training results
-# runs/
-# results/
-
 # VS Code settings
 .vscode/
 
