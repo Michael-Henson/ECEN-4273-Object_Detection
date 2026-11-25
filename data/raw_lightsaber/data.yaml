@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 1
+names: ['LightSaber-Detection']
+
+roboflow:
+  workspace: soopers-workspace
+  project: lightsaber-detection
+  version: 1
+  license: Private
+  url: https://app.roboflow.com/soopers-workspace/lightsaber-detection/1

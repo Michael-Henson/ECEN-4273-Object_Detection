@@ -44,6 +44,12 @@ def main():
         default="cpu"
     )
 
+    parser.add_argument(  # Required for me to get the GPU to work
+        "--workers",
+        type=int,
+        default=0
+    )
+
     args = parser.parse_args()
 
     model = YOLO(str(project_path(args.model)))
@@ -54,7 +60,8 @@ def main():
             epochs=args.epochs,
             imgsz=args.imgsz,
             batch=args.batch,
-            device=args.device,
+            device=args.device, 
+            workers=args.workers, # add here
             project=str(PROJECT_ROOT / "results"),
             name=Path(args.model).stem
         )
