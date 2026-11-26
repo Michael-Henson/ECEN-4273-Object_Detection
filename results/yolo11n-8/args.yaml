@@ -1,7 +1,7 @@
 task: detect
 mode: train
-model: C:\Users\13mic\OneDrive\Documents\GitHub\ECEN-4273-Object_Detection\yolo11n.pt
-data: C:\Users\13mic\AppData\Local\Temp\object-detection-ynn822eu\dataset.yaml
+model: C:\Users\vince\Downloads\ECEN-4273-Object_Detection\yolo11n.pt
+data: C:\Users\vince\AppData\Local\Temp\object-detection-d6rgz0zo\dataset.yaml
 epochs: 50
 time: null
 patience: 100
@@ -12,7 +12,7 @@ save_period: -1
 cache: false
 device: "0"
 workers: 0
-project: C:\Users\13mic\OneDrive\Documents\GitHub\ECEN-4273-Object_Detection\results
+project: C:\Users\vince\Downloads\ECEN-4273-Object_Detection\results
 name: yolo11n-8
 exist_ok: false
 pretrained: true
@@ -47,6 +47,7 @@ dnn: false
 plots: true
 nms: null
 tile: false
+tile_overlap: 0.2
 source: null
 vid_stride: 1
 stream_buffer: false
@@ -112,4 +113,4 @@ auto_augment: randaugment
 erasing: 0.4
 cfg: null
 tracker: tracktrack.yaml
-save_dir: C:\Users\13mic\OneDrive\Documents\GitHub\ECEN-4273-Object_Detection\results\yolo11n-8
+save_dir: C:\Users\vince\Downloads\ECEN-4273-Object_Detection\results\yolo11n-8
