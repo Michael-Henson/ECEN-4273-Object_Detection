@@ -1,13 +1,13 @@
 # ECEN 4273 Object Detection
 
 YOLO11 object detection project comparing pretrained nano (`yolo11n.pt`) and
-small (`yolo11s.pt`) models, with scripts for future custom training.
+small (`yolo11s.pt`) models, with scripts for custom training.
 
-The custom training/validation/test folders contain remapped copies of Michael's
-incoming dataset. Annotation format cleanup and duplicate removal are still needed
-before training; original incoming files are preserved.
+The prepared custom dataset uses five classes: person, cat, dog, dalek, and
+lightsaber. It includes 158 new Dalek-source images from Darion. Original
+incoming files and source metadata are preserved.
 Existing two-epoch `coco8.yaml` training results are setup checks, not results
-for the custom six-class dataset.
+for the custom dataset.
 
 ## Setup on a new computer
 
@@ -23,6 +23,9 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
+
+If the `py` launcher is unavailable, check `python --version` and use
+`python -m venv .venv` with an installed Python 3.11 interpreter instead.
 
 macOS/Linux (with Python 3.11 installed):
 
@@ -117,24 +120,36 @@ Evaluation prints precision, recall, mAP50, and mAP50-95 and saves output under
 `results/evaluation/` (or a numbered directory for subsequent runs). Pretrained
 models use COCO classes, so they cannot evaluate custom lightsaber/dalek classes.
 
-## Custom training (once data is ready)
+## Custom training
 
-To prepare Michael's incoming dataset in the configured project layout:
-
-```bash
-python scripts/prepare_custom.py
-```
-
-This copies images and remaps labels, preserving original incoming files and
-split membership (`valid` becomes `val`). Source IDs `0,1,2,3,4,5` map to project
-IDs `3,4,5,1,2,0`. It preserves both box and polygon coordinates; mixed annotation
-formats and duplicate images across splits still need cleanup before training.
-Reruns accept identical outputs and refuse to overwrite conflicting files.
+The prepared dataset is already in `data/images/{train,val,test}` and matching
+`data/labels/{train,val,test}` folders. No import is needed before training.
+`scripts/prepare_custom.py` is a legacy six-class preparation script; its class
+mapping and expected source layout do not match the current dataset.
 
 Use the class IDs in `data/dataset.yaml`: `0 person`, `1 cat`, `2 dog`,
-`3 dalek`, `4 jedai_lightsaber`, `5 sith_lightsaber` (using the current YAML's
-spelling). These differ from COCO IDs. Keep train, validation,
+`3 dalek`, `4 lightsaber`. These differ from COCO IDs. Keep train, validation,
 and test sets separate, including duplicate images and related video frames.
+
+The November 26, 2026 audit found 1,995 training, 306 validation, and 466 test
+images, each with a matching label file. All images decoded, all annotations
+were valid normalized boxes with class IDs 0 through 4, and no identical files
+or decoded images crossed splits. Visual annotation review was a spot check.
+
+Darion's contribution contains 111 training, 31 validation, and 16 test images,
+with 126, 42, and 19 Dalek boxes respectively, plus nine person boxes. All 158
+images match `data/incoming/Darion/darion_dalek_sources.csv`, and its recorded
+source groups do not cross splits. Two images contain only people; filenames
+identify the source contribution, not necessarily every object's class.
+
+For future Roboflow exports, preview the class mapping and grouped split plan:
+
+```bash
+python scripts/import_roboflow.py <export-folder> --sources-csv data/incoming/Darion/darion_dalek_sources.csv
+```
+
+Use the sources CSV belonging to that export. The importer maps classes by name
+and converts polygons to boxes; add `--apply` after reviewing the dry run.
 
 ```bash
 python scripts/train.py --model yolo11n.pt --epochs 50 --batch 8 --device 0
