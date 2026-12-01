@@ -1,22 +1,15 @@
 # ECEN 4273 Object Detection
 
-YOLO11 object detection project comparing pretrained nano (`yolo11n.pt`) and
-small (`yolo11s.pt`) models, with scripts for custom training.
+This project uses Ultralytics YOLO11 to detect people, cats, dogs, Daleks, and
+lightsabers. It supports live detection from a local or remote webcam, custom
+training, and evaluation of pretrained nano and small models.
 
-The prepared custom dataset uses five classes: person, cat, dog, dalek, and
-lightsaber. It includes 158 new Dalek-source images from Darion. Original
-incoming files and source metadata are preserved.
-Existing two-epoch `coco8.yaml` training results are setup checks, not results
-for the custom dataset.
+## Setup
 
-## Setup on a new computer
+On the PC that will run inference or training, create a Python 3.11 virtual
+environment from the repository root.
 
-Install Python (3.11 is the version used by the original environment), then open
-a terminal in this project folder. Create a fresh environment on each computer;
-do not copy or share `.venv`. If an old copied `.venv` exists, rename it before
-creating the new one.
-
-Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
 py -3.11 -m venv .venv
@@ -24,10 +17,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-If the `py` launcher is unavailable, check `python --version` and use
-`python -m venv .venv` with an installed Python 3.11 interpreter instead.
-
-macOS/Linux (with Python 3.11 installed):
+**macOS or Linux**
 
 ```bash
 python3.11 -m venv .venv
@@ -36,138 +26,136 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Commands below use `python`. On Windows, substitute
-`.\.venv\Scripts\python.exe`, or activate the environment first with
-`.\.venv\Scripts\Activate.ps1` if your PowerShell policy permits it.
-Dependencies are version ranges rather than a fully locked environment.
+For commands below that start with `python`, use the activated environment or
+substitute `.\.venv\Scripts\python.exe` on Windows. GPU inference requires a
+compatible PyTorch installation. The project scripts default to CPU and accept
+`--device 0` for the first CUDA GPU where a device option is available.
 
-CPU is the default for portability. Training and evaluation accept `--device 0`
-for a supported CUDA GPU or `--device mps` for supported Apple hardware. GPU use
-requires a compatible PyTorch installation; CPU commands work without a GPU.
+## Live detection
 
-## Folder layout
+### Laptop webcam on a different Wi-Fi network
 
-```text
-data/
-  dataset.yaml             Custom dataset class names and split paths
-  images/{train,val,test}/ Prepared custom images
-  labels/{train,val,test}/ Remapped custom annotations
-  incoming/                Team contributions awaiting preparation
-  pretrained_test/         Source images and annotations grouped by category
-  evaluation/              Generated COCO-mapped evaluation images and labels
-scripts/                   Preparation, prediction, training, evaluation
-configs/                   Reserved for future experiment configurations
-results/                   Outputs from the project scripts
-runs/                      Historical outputs
-yolo11n.pt, yolo11s.pt      Pretrained model weights
+The laptop captures and shares camera frames. The inference PC runs YOLO and
+displays the annotated feed.
+
+1. Install Tailscale on **both machines** and sign them into the same tailnet.
+   On the laptop, run `tailscale ip -4` or copy the laptop's IPv4 address from
+   the Tailscale app. [Tailscale installation](https://tailscale.com/docs/install)
+2. Copy [scripts/serve_camera.py](scripts/serve_camera.py) to the laptop. Open
+   PowerShell in the folder containing that copy, replace the example IP with
+   the laptop's Tailscale IP, and run:
+
+   ```powershell
+   python -m pip install opencv-python
+   python serve_camera.py --bind 100.101.102.103
+   ```
+
+   Leave the laptop terminal open and copy the full URL printed after
+   `Camera feed:`. The laptop needs Python and OpenCV.
+3. On the inference PC, run this from the repository root. Replace the example
+   URL with the one printed by the laptop.
+
+   ```powershell
+   .\.venv\Scripts\python.exe scripts/live_detect.py --model results/yolo11n-11/weights/best.pt --url http://100.101.102.103:8765/frame.jpg --device 0
+   ```
+
+   Change `--model` to select another local checkpoint. The example checkpoint
+   contains all five project classes. Remove `--device 0` to run on CPU.
+   Press **Q** or **Esc** to close the preview. Press **Ctrl+C** on the laptop
+   to stop sharing the camera.
+
+| Symptom | What to check |
+| --- | --- |
+| The PC keeps waiting for the camera | Open the printed camera URL in a browser on the PC. It should display a JPEG. If it times out, check that both devices are online in Tailscale, the laptop server is running, and the laptop firewall and tailnet policy allow the PC to reach TCP port 8765. |
+| The request returns HTTP 404 | Use the full printed URL, including `/frame.jpg`. |
+| The laptop cannot open its webcam | Close other apps using the webcam, check camera permissions, or try `--camera 1` on the laptop. |
+
+Bind the camera server to the laptop's Tailscale IP. Devices permitted to
+reach the camera port on the tailnet can view the feed while it is running.
+
+### Local webcam
+
+```powershell
+.\.venv\Scripts\python.exe scripts/live_detect.py --model results/yolo11n-11/weights/best.pt --camera 0
 ```
 
-Scripts resolve relative model and config arguments from the project root,
-independently of the terminal's working directory. Absolute input paths also
-work. Dataset split paths are resolved relative to their YAML file; an optional
-`path` field is also resolved relative to that file. The scripts generate a
-temporary absolute-path YAML for Ultralytics without changing the shared config.
-Use the project scripts with these configs rather than passing them directly to
-the `yolo` CLI, which can apply different relative-path rules.
+Use `--conf` to adjust the detection threshold or `--imgsz 416` to try a
+smaller inference size.
 
-## Run a detection smoke test
+## Train and evaluate custom models
+
+The prepared dataset uses [data/dataset.yaml](data/dataset.yaml) and matching
+`images/{train,val,test}/` and `labels/{train,val,test}/` folders under `data/`.
+Its class IDs are `0 person`, `1 cat`, `2 dog`, `3 dalek`, and `4 lightsaber`.
+Keep duplicate images and related frames within the same split.
 
 ```bash
-python scripts/test_yolo.py
+python scripts/train.py --model yolo11n.pt --epochs 50 --batch 8
+python scripts/train.py --model yolo11s.pt --epochs 50 --batch 8
+python scripts/evaluate.py --model results/yolo11n-11/weights/best.pt --split test
 ```
 
-Downloads the sample bus image, runs the nano model on CPU, prints detections,
-and saves annotated images under `results/test_detection/`. Internet is required
-for the sample image and any missing pretrained weights.
+Add `--device 0` to use CUDA. Training writes checkpoints to
+`results/<run-name>/weights/`. To evaluate a new run, set `--model` to the
+`best.pt` path printed by training. Run either script with `--help` for
+available options. Evaluation reports precision, recall, mAP50, and mAP50–95
+and writes artifacts to `results/evaluation/` or a numbered directory.
 
-## Compare pretrained predictions
+### Dataset provenance
 
-Place images under `data/pretrained_test/<category>/images/`, where category is
-`cats`, `dogs`, `people`, or `mixed`, then run:
+The November 26, 2026 dataset audit counted 1,995 training, 306 validation, and
+466 test images. It verified matching label files, decodable images, valid
+normalized boxes, and no exact file or decoded-image duplicates across splits.
+Visual annotation review was a spot check. Darion's 158-image contribution
+has source metadata in
+[data/incoming/Darion/darion_dalek_sources.csv](data/incoming/Darion/darion_dalek_sources.csv).
+
+To add a Roboflow export, preview the class mapping and grouped split plan:
 
 ```bash
-python scripts/test_pretrained.py
+python scripts/import_roboflow.py <export-folder> --sources-csv <export-sources.csv>
 ```
 
-Runs both pretrained models on CPU and detects person, cat, and dog. Annotated
-images are saved under `results/pretrained_comparison/<model>/<category>/`.
-Missing categories are skipped. Detection counts are not accuracy metrics;
-use annotated evaluation data for precision, recall, and mAP. Reruns reuse these
-prediction output directories.
+Use the source CSV for that export. The importer maps classes by name and
+converts polygons to boxes. Add `--apply` after reviewing the preview.
 
-## Evaluate pretrained models against annotations
+## Compare pretrained models
 
-Each source image needs a matching YOLO `.txt` file in the category's `labels/`
-folder. Each annotation line is `class_id x_center y_center width height`, with
-normalized coordinates. Check `SOURCE_MAPPINGS` in `scripts/prepare_evaluation.py`
-against the original dataset class definitions before adding a new download.
-Current mappings are cats `1 -> 15`, dogs `0 -> 16`, people `0 -> 0`, and mixed
-`0 -> 0`, `1 -> 15`, `2 -> 16` (source IDs to COCO IDs).
+For a quick smoke test, run `python scripts/test_yolo.py`. It downloads a
+sample image and saves the annotated result under `results/test_detection/`.
+
+For a visual comparison, place images under
+`data/pretrained_test/<category>/images/`, using `cats`, `dogs`, `people`,
+or `mixed` as the category, and run `python scripts/test_pretrained.py`.
+The script saves person, cat, and dog predictions under
+`results/pretrained_comparison/<model>/<category>/`.
+
+For quantitative evaluation, put each image's matching YOLO annotation file
+under its category's `labels/` folder. The format is
+`class_id x_center y_center width height` with normalized coordinates. Verify
+`SOURCE_MAPPINGS` in [scripts/prepare_evaluation.py](scripts/prepare_evaluation.py)
+against the source dataset's IDs when adding data.
 
 ```bash
 python scripts/prepare_evaluation.py
-python scripts/evaluate.py --model yolo11n.pt --data data/evaluation/dataset.yaml --split val --device 0
-python scripts/evaluate.py --model yolo11s.pt --data data/evaluation/dataset.yaml --split val --device 0
+python scripts/evaluate.py --model yolo11n.pt --data data/evaluation/dataset.yaml --split val
+python scripts/evaluate.py --model yolo11s.pt --data data/evaluation/dataset.yaml --split val
 ```
 
-Preparation clears and rebuilds files in `data/evaluation/images/val/` and
-`data/evaluation/labels/val/`; keep original data in `pretrained_test/`.
-Missing categories are skipped. Regenerate evaluation data after changing source
-images or labels. The `train` entry in this evaluation config exists for schema
-compatibility only; do not train on the evaluation set.
+Preparation rebuilds the generated validation images and labels in
+`data/evaluation/` from the source data in `data/pretrained_test/`. The
+pretrained checkpoints use COCO classes. Use a custom checkpoint for Dalek and
+lightsaber detection.
 
-Evaluation prints precision, recall, mAP50, and mAP50-95 and saves output under
-`results/evaluation/` (or a numbered directory for subsequent runs). Pretrained
-models use COCO classes, so they cannot evaluate custom lightsaber/dalek classes.
+## Repository layout
 
-## Custom training
+| Path | Contents |
+| --- | --- |
+| `data/` | Custom dataset, source contributions, and pretrained evaluation data |
+| `scripts/` | Training, evaluation, dataset preparation, and live detection |
+| `results/` | Model checkpoints and generated outputs |
+| `runs/` | Historical Ultralytics run outputs |
+| `yolo11n.pt`, `yolo11s.pt` | Pretrained YOLO11 weights |
 
-The prepared dataset is already in `data/images/{train,val,test}` and matching
-`data/labels/{train,val,test}` folders. No import is needed before training.
-`scripts/prepare_custom.py` is a legacy six-class preparation script; its class
-mapping and expected source layout do not match the current dataset.
-
-Use the class IDs in `data/dataset.yaml`: `0 person`, `1 cat`, `2 dog`,
-`3 dalek`, `4 lightsaber`. These differ from COCO IDs. Keep train, validation,
-and test sets separate, including duplicate images and related video frames.
-
-The November 26, 2026 audit found 1,995 training, 306 validation, and 466 test
-images, each with a matching label file. All images decoded, all annotations
-were valid normalized boxes with class IDs 0 through 4, and no identical files
-or decoded images crossed splits. Visual annotation review was a spot check.
-
-Darion's contribution contains 111 training, 31 validation, and 16 test images,
-with 126, 42, and 19 Dalek boxes respectively, plus nine person boxes. All 158
-images match `data/incoming/Darion/darion_dalek_sources.csv`, and its recorded
-source groups do not cross splits. Two images contain only people; filenames
-identify the source contribution, not necessarily every object's class.
-
-For future Roboflow exports, preview the class mapping and grouped split plan:
-
-```bash
-python scripts/import_roboflow.py <export-folder> --sources-csv data/incoming/Darion/darion_dalek_sources.csv
-```
-
-Use the sources CSV belonging to that export. The importer maps classes by name
-and converts polygons to boxes; add `--apply` after reviewing the dry run.
-
-```bash
-python scripts/train.py --model yolo11n.pt --epochs 50 --batch 8 --device 0
-python scripts/train.py --model yolo11s.pt --epochs 50 --batch 8 --device 0
-python scripts/evaluate.py --model results/yolo11n/weights/best.pt --split test
-```
-
-Training defaults to 640-pixel input and CPU. Adjust `--imgsz`, `--batch`,
-`--epochs`, `--device`, or `--data` as needed. Outputs go to
-`results/<model-name>/`; existing directories may cause a numbered suffix.
-Use the `weights/best.pt` from the actual training output directory for evaluation,
-not the historical COCO smoke-test weights. Run `python scripts/train.py --help`
-or `python scripts/evaluate.py --help` to see available options.
-
-## Sharing the project
-
-Share source code, configs, and the README. Each computer creates its own `.venv`.
-Decide as a team whether large datasets, model weights, and generated results
-belong in Git or separate storage; their ignore patterns are currently commented
-out in `.gitignore`. Historical `args.yaml` files can contain the original
-machine's paths; they are run records, not portable input configs.
+Project scripts resolve relative model and config paths from the repository
+root. Dataset split paths are resolved from the dataset YAML.
