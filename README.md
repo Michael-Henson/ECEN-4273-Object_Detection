@@ -1,8 +1,9 @@
 # ECEN 4273 Object Detection
 
 This project uses Ultralytics YOLO11 to detect people, cats, dogs, Daleks, and
-lightsabers. It supports live detection from a local or remote webcam, custom
-training, and evaluation of pretrained nano and small models.
+lightsabers. It supports live detection from a local or remote webcam, video
+file annotation, custom training, and evaluation of pretrained nano and small
+models.
 
 ## Setup
 
@@ -82,6 +83,16 @@ reach the camera port on the tailnet can view the feed while it is running.
 Use `--conf` to adjust the detection threshold or `--imgsz 416` to try a
 smaller inference size.
 
+## Annotate a video file
+
+```powershell
+.\.venv\Scripts\python.exe scripts/detect_video.py input.mp4 output.mp4 --model results/yolo11n-11/weights/best.pt
+```
+
+The script writes each frame of `input.mp4` to `output.mp4` with labeled
+bounding boxes. The output video has no audio. Add `--device 0` to use CUDA.
+Use `--conf` to adjust the detection threshold.
+
 ## Train and evaluate custom models
 
 The prepared dataset uses [data/dataset.yaml](data/dataset.yaml) and matching
@@ -152,7 +163,7 @@ lightsaber detection.
 | Path | Contents |
 | --- | --- |
 | `data/` | Custom dataset, source contributions, and pretrained evaluation data |
-| `scripts/` | Training, evaluation, dataset preparation, and live detection |
+| `scripts/` | Training, evaluation, dataset preparation, and live and video detection |
 | `results/` | Model checkpoints and generated outputs |
 | `runs/` | Historical Ultralytics run outputs |
 | `yolo11n.pt`, `yolo11s.pt` | Pretrained YOLO11 weights |
