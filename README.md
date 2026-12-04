@@ -104,6 +104,10 @@ Keep duplicate images and related frames within the same split.
 python scripts/train.py --model yolo11n.pt --epochs 50 --batch 8
 python scripts/train.py --model yolo11s.pt --epochs 50 --batch 8
 python scripts/evaluate.py --model results/yolo11n-freeze10/weights/best.pt --split test
+
+.\.venv\Scripts\python scripts/train.py --model yolo11n.pt --epochs 50 --batch 8 --device 0 --freeze 10
+.\.venv\Scripts\python scripts/train.py --model yolo11s.pt --epochs 50 --batch 8 --device 0 --freeze 10
+.\.venv\Scripts\python scripts/evaluate.py --model results/yolo11n-freeze10/weights/best.pt --split test --device 0
 ```
 
 Add `--device 0` to use CUDA. Add `--freeze 10` to keep the pretrained
@@ -119,9 +123,6 @@ numbered directory.
 The November 26, 2026 dataset audit counted 1,995 training, 306 validation, and
 466 test images. It verified matching label files, decodable images, valid
 normalized boxes, and no exact file or decoded-image duplicates across splits.
-Visual annotation review was a spot check. Darion's 158-image contribution
-has source metadata in
-[data/incoming/Darion/darion_dalek_sources.csv](data/incoming/Darion/darion_dalek_sources.csv).
 
 To add a Roboflow export, preview the class mapping and grouped split plan:
 
