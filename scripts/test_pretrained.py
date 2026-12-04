@@ -1,3 +1,4 @@
+"""Compare pretrained yolo11n and yolo11s on data/pretrained_test/."""
 
 from pathlib import Path
 from collections import Counter
@@ -13,84 +14,90 @@ CATEGORIES = ["cats", "dogs", "people", "mixed"]
 # Classes we want to detect
 TARGET_CLASSES = ["person", "cat", "dog"]
 
-for model_name in MODELS:
-    print(f"\n{'=' * 50}")
-    print(f"Testing {model_name}")
-    print(f"{'=' * 50}")
 
-    model = YOLO(str(ROOT / model_name))
+def main():
+    for model_name in MODELS:
+        print(f"\n{'=' * 50}")
+        print(f"Testing {model_name}")
+        print(f"{'=' * 50}")
 
-    # Automatically get the correct class IDs
-    class_ids = [
-        class_id
-        for class_id, name in model.names.items()
-        if name.lower() in TARGET_CLASSES
-    ]
+        model = YOLO(str(ROOT / model_name))
 
-    print(f"Detecting classes: {class_ids}")
+        # Automatically get the correct class IDs
+        class_ids = [
+            class_id
+            for class_id, name in model.names.items()
+            if name.lower() in TARGET_CLASSES
+        ]
 
-    total_images = 0
-    detections = Counter()
+        print(f"Detecting classes: {class_ids}")
 
-    for category in CATEGORIES:
-        folder = TEST_DIR / category / "images"
+        total_images = 0
+        detections = Counter()
 
-        if not folder.exists():
-            print(f"Skipping {category}: folder not found")
-            continue
+        for category in CATEGORIES:
+            folder = TEST_DIR / category / "images"
 
-        images = sorted([
-            p for p in folder.iterdir()
-            if p.suffix.lower() in
-            [".jpg", ".jpeg", ".png"]
-        ])
+            if not folder.exists():
+                print(f"Skipping {category}: folder not found")
+                continue
 
-        if not images:
-            print(f"Skipping {category}: no images found")
-            continue
+            images = sorted([
+                p for p in folder.iterdir()
+                if p.suffix.lower() in
+                [".jpg", ".jpeg", ".png"]
+            ])
 
-        print(f"\nProcessing {len(images)} {category} images")
+            if not images:
+                print(f"Skipping {category}: no images found")
+                continue
 
-        results = model.predict(
-            source=[str(p) for p in images],
-            classes=class_ids,
-            conf=0.25,
-            imgsz=640,
-            device="cpu",
-            save=True,
-            project=str(
-                RESULTS_DIR / model_name.replace(".pt", "")
-            ),
-            name=category,
-            exist_ok=True
-        )
+            print(f"\nProcessing {len(images)} {category} images")
 
-        for result in results:
-            total_images += 1
+            results = model.predict(
+                source=[str(p) for p in images],
+                classes=class_ids,
+                conf=0.25,
+                imgsz=640,
+                device="cpu",
+                save=True,
+                project=str(
+                    RESULTS_DIR / model_name.replace(".pt", "")
+                ),
+                name=category,
+                exist_ok=True
+            )
 
-            print(f"\n{Path(result.path).name}")
+            for result in results:
+                total_images += 1
 
-            if len(result.boxes) == 0:
-                print("  No objects detected")
+                print(f"\n{Path(result.path).name}")
 
-            for box in result.boxes:
-                class_id = int(box.cls[0])
-                confidence = float(box.conf[0])
-                class_name = result.names[class_id]
+                if len(result.boxes) == 0:
+                    print("  No objects detected")
 
-                detections[class_name] += 1
+                for box in result.boxes:
+                    class_id = int(box.cls[0])
+                    confidence = float(box.conf[0])
+                    class_name = result.names[class_id]
 
-                print(
-                    f"  {class_name}: {confidence:.1%}"
-                )
+                    detections[class_name] += 1
 
-    print(f"\n{'=' * 50}")
-    print(f"SUMMARY: {model_name}")
-    print(f"{'=' * 50}")
+                    print(
+                        f"  {class_name}: {confidence:.1%}"
+                    )
 
-    print(f"Images processed: {total_images}")
+        print(f"\n{'=' * 50}")
+        print(f"SUMMARY: {model_name}")
+        print(f"{'=' * 50}")
 
-    for name in TARGET_CLASSES:
-        print(f"{name}: {detections[name]} detections")
+        print(f"Images processed: {total_images}")
 
-print("\nAll pretrained model tests complete!")
+        for name in TARGET_CLASSES:
+            print(f"{name}: {detections[name]} detections")
+
+    print("\nAll pretrained model tests complete!")
+
+
+if __name__ == "__main__":
+    main()

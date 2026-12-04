@@ -169,6 +169,15 @@ lightsaber detection.
 
 See [docs/TEST_PLAN.md](docs/TEST_PLAN.md) for what is tested and the manual tests.
 
+## Documentation
+
+```powershell
+.\.venv\Scripts\python.exe scripts/build_docs.py
+```
+
+This generates HTML docs from the code's docstrings with pydoc. Open
+`docs/api/index.html` to browse them.
+
 ## Repository layout
 
 | Path | Contents |
@@ -176,6 +185,7 @@ See [docs/TEST_PLAN.md](docs/TEST_PLAN.md) for what is tested and the manual tes
 | `data/` | Custom dataset, source contributions, and pretrained evaluation data |
 | `scripts/` | Training, evaluation, dataset preparation, and live and video detection |
 | `tests/` | Automated pytest suite |
+| `docs/` | Test plan, results, and generated API docs |
 | `results/` | Model checkpoints and generated outputs |
 | `runs/` | Historical Ultralytics run outputs |
 | `yolo11n.pt`, `yolo11s.pt` | Pretrained YOLO11 weights |

@@ -1,3 +1,5 @@
+"""Split the raw lightsaber dataset into train, val, and test folders."""
+
 from pathlib import Path
 import random
 import shutil

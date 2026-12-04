@@ -1,3 +1,4 @@
+"""Build data/evaluation/ from data/pretrained_test/ with COCO class IDs."""
 
 from pathlib import Path
 import shutil
