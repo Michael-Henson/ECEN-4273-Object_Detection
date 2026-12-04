@@ -1,3 +1,5 @@
+"""Train a YOLO11 model on the project dataset."""
+
 import argparse
 from ultralytics import YOLO
 from pathlib import Path
@@ -50,6 +52,18 @@ def main():
         default=0
     )
 
+    parser.add_argument(
+        "--freeze",
+        type=int,
+        default=None
+    )
+
+    parser.add_argument(
+        "--name",
+        type=str,
+        default=None
+    )
+
     args = parser.parse_args()
 
     model = YOLO(str(project_path(args.model)))
@@ -62,8 +76,9 @@ def main():
             batch=args.batch,
             device=args.device, 
             workers=args.workers, # add here
+            freeze=args.freeze,
             project=str(PROJECT_ROOT / "results"),
-            name=Path(args.model).stem
+            name=args.name or Path(args.model).stem
         )
 
 if __name__ == "__main__":
