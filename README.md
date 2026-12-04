@@ -57,7 +57,7 @@ displays the annotated feed.
    URL with the one printed by the laptop.
 
    ```powershell
-   .\.venv\Scripts\python.exe scripts/live_detect.py --model results/yolo11n-11/weights/best.pt --url http://100.101.102.103:8765/frame.jpg --device 0
+   .\.venv\Scripts\python.exe scripts/live_detect.py --model results/yolo11n-freeze10/weights/best.pt --url http://100.101.102.103:8765/frame.jpg --device 0
    ```
 
    Change `--model` to select another local checkpoint. The example checkpoint
@@ -77,7 +77,7 @@ reach the camera port on the tailnet can view the feed while it is running.
 ### Local webcam
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/live_detect.py --model results/yolo11n-11/weights/best.pt --camera 0
+.\.venv\Scripts\python.exe scripts/live_detect.py --model results/yolo11n-freeze10/weights/best.pt --camera 0
 ```
 
 Use `--conf` to adjust the detection threshold or `--imgsz 416` to try a
@@ -86,7 +86,7 @@ smaller inference size.
 ## Annotate a video file
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/detect_video.py input.mp4 output.mp4 --model results/yolo11n-11/weights/best.pt
+.\.venv\Scripts\python.exe scripts/detect_video.py input.mp4 output.mp4 --model results/yolo11n-freeze10/weights/best.pt
 ```
 
 The script writes each frame of `input.mp4` to `output.mp4` with labeled
@@ -103,14 +103,16 @@ Keep duplicate images and related frames within the same split.
 ```bash
 python scripts/train.py --model yolo11n.pt --epochs 50 --batch 8
 python scripts/train.py --model yolo11s.pt --epochs 50 --batch 8
-python scripts/evaluate.py --model results/yolo11n-11/weights/best.pt --split test
+python scripts/evaluate.py --model results/yolo11n-freeze10/weights/best.pt --split test
 ```
 
-Add `--device 0` to use CUDA. Training writes checkpoints to
-`results/<run-name>/weights/`. To evaluate a new run, set `--model` to the
+Add `--device 0` to use CUDA. Add `--freeze 10` to keep the pretrained
+backbone (layers 0–9) fixed during training, and `--name` to name the run.
+Training writes checkpoints to `results/<run-name>/weights/`. To evaluate a new run, set `--model` to the
 `best.pt` path printed by training. Run either script with `--help` for
-available options. Evaluation reports precision, recall, mAP50, and mAP50–95
-and writes artifacts to `results/evaluation/` or a numbered directory.
+available options. Evaluation reports precision, recall, mAP50, and mAP50–95,
+overall and per class, and writes artifacts to `results/evaluation/` or a
+numbered directory.
 
 ### Dataset provenance
 

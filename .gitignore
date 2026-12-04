@@ -9,3 +9,6 @@ __pycache__/
 # Temporary files
 *.log
 .DS_Store
+
+# Generated evaluation runs
+results/eval-*/
