@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def project_path(value):
+    """Return value as a Path, resolving relative paths from the repository root."""
     path = Path(value).expanduser()
     return path if path.is_absolute() else ROOT / path
 

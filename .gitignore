@@ -12,3 +12,6 @@ __pycache__/
 
 # Generated evaluation runs
 results/eval-*/
+
+# Generated pydoc HTML
+docs/api/

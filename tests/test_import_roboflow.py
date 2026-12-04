@@ -83,7 +83,7 @@ def test_valid_folder_maps_to_val_and_empty_labels_kept(tmp_path, project):
     })
     plan = ir.plan_import(export, project_yaml, data_root, {})
     _, image_dest, label_dest, text, split = plan["files"][0]
-    assert split == "val" and "images/val" in str(image_dest) and text == ""
+    assert split == "val" and "images/val" in image_dest.as_posix() and text == ""
     assert plan["empty"] == 1
 
 
