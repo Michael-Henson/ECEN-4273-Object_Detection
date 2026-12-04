@@ -176,7 +176,13 @@ See [docs/TEST_PLAN.md](docs/TEST_PLAN.md) for what is tested and the manual tes
 ```
 
 This generates HTML docs from the code's docstrings with pydoc. Open
-`docs/api/index.html` to browse them.
+`docs/api/index.html` to browse them. CI also publishes them to GitHub Pages
+on every push to `main`.
+
+## CI/CD
+
+GitHub Actions runs the tests and builds the docs on every push and pull
+request. See [docs/CI_CD_PLAN.md](docs/CI_CD_PLAN.md).
 
 ## Repository layout
 
@@ -185,7 +191,8 @@ This generates HTML docs from the code's docstrings with pydoc. Open
 | `data/` | Custom dataset, source contributions, and pretrained evaluation data |
 | `scripts/` | Training, evaluation, dataset preparation, and live and video detection |
 | `tests/` | Automated pytest suite |
-| `docs/` | Test plan, results, and generated API docs |
+| `docs/` | Test plan, CI/CD plan, results, and generated API docs |
+| `.github/workflows/` | GitHub Actions CI/CD pipeline |
 | `results/` | Model checkpoints and generated outputs |
 | `runs/` | Historical Ultralytics run outputs |
 | `yolo11n.pt`, `yolo11s.pt` | Pretrained YOLO11 weights |
